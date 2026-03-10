@@ -1,4 +1,4 @@
-# Electronics Application Project K2026-R4
+# Electronics Application Project 2026-R4
 
 Electronics group project made by Kalle Niemistö, Aden Tervonen and Ilona Äijälä in the spring of 2026 at OAMK Oulu University of Applied Sciences.
 

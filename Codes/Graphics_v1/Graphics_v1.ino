@@ -1,10 +1,9 @@
 #include <Adafruit_GFX.h>    // Core graphics library
 #include <Adafruit_ST7789.h> // Hardware-specific library for ST7789
-#include <Fonts/FreeSans24pt7b.h>
-#include <Fonts/FreeMonoBold24pt7b.h>
+#include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
 
-// COLORS
+// DEFINED COLORS
 #define PINK 0xFD7E
 
 // Pins
@@ -16,80 +15,81 @@
 #define TFT_DC    2  // D2 -> DC (BLUE)
 #define TFT_RST   4  // D4 -> RES (GREEN)
 
+#define buzzer_pin 26 // D26
+#define db_danger 85 
+#define db_warning 75
+
 // Init ST7789 library
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
  
-float p = 3.1415926;
+float db = 65.0;
 
-// --------------- SETUP ---------------
 void setup(void) {
-  Serial.begin(9600);
-    
+  Serial.begin(9600);  
+
   tft.init(240, 280);    // Init ST7789 display size
   tft.setRotation(3);
   tft.fillScreen(PINK);
+
+  pinMode(buzzer_pin, OUTPUT);
 }
 
-// --------------- LOOP --------------- 
+
 void loop() {
-  showTextDemo();
-  delay(2000000);
-
-  /*
-  showLinesDemo();
-  delay(2000);
-
-  showShapesDemo();
-  delay(2000);
+  db = random(40, 100);  // simulate dB (40–100)
   
-  */
+  showText(db);
+  handleBuzzer(db);
+  
+  delay(1500);
 }
 
-// --------------- MODULES ---------------
-// --- TEXT ---
-void showTextDemo() {
-  tft.setTextWrap(true);
-  tft.fillScreen(PINK);
-  
+uint16_t getBgColor(float db) {
+  if (db >= db_danger) return ST77XX_RED;
+  if (db >= db_warning) return ST77XX_YELLOW;
+  return ST77XX_GREEN;
+}
 
-  tft.setCursor(20,165);
+void showText(float db) {
+  uint16_t bgColor = getBgColor(db);
+  tft.fillScreen(bgColor);
+
   tft.setTextColor(ST77XX_BLACK);
-  tft.setFont(&FreeMonoBold24pt7b);
-  tft.setTextSize(4);
-  tft.println("69");
-
-  /*
-  tft.setTextColor(ST77XX_BLACK);
-  tft.setTextSize(3);
-  tft.println("ST7789");
-
+  tft.setFont(&FreeSansBold24pt7b);
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_WHITE);
-  tft.print("Pi: ");
-  tft.println(p, 4);
-  */
+
+  String valueText = String(db, 1);
+
+  // text bounds
+  int16_t x1, y1;
+  uint16_t w, h;
+  tft.getTextBounds(valueText, 0, 0, &x1, &y1, &w, &h);
+
+  // center
+  int x = (tft.width() - w) / 2;
+  int y = (tft.height() + h) / 2 + 5;  // vertical centering
+
+  tft.setCursor(x, y);
+  tft.print(valueText);
 }
 
-// --- LINES ---
-void showLinesDemo() {
-  tft.fillScreen(ST77XX_BLACK);
 
-  for (int x = 0; x < tft.width(); x += 10) {
-    tft.drawLine(0, 0, x, tft.height(), ST77XX_YELLOW);
+void handleBuzzer(float db) {
+  static unsigned long lastBeep = 0;
+  static bool buzzerState = false;
+
+  unsigned long currentMillis = millis();
+
+  if (db >= 85) {
+    if (currentMillis - lastBeep > 200) {
+      lastBeep = currentMillis;
+      buzzerState = !buzzerState;
+      digitalWrite(buzzer_pin, buzzerState);
+    }
   }
-}
-
-// --- SHAPES ---
-void showShapesDemo() {
-  tft.fillScreen(ST77XX_BLACK);
-
-  // rectangle
-  tft.drawRect(20, 20, 100, 60, ST77XX_GREEN);
-
-  // filled circle
-  tft.fillCircle(180, 80, 40, ST77XX_BLUE);
-
-  // triangle
-  tft.drawTriangle(60, 150, 20, 200, 100, 200, ST77XX_RED);
+  else {
+    digitalWrite(buzzer_pin, LOW);
+    buzzerState = false;
+  }
 }
 

@@ -3,9 +3,6 @@
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
 
-// DEFINED COLORS
-#define PINK 0xFD7E
-
 // Pins
 // 3v3 -> VCC (RED)
 // GND -> GND (BLACK)
@@ -16,24 +13,26 @@
 #define TFT_RST   4  // D4 -> RES (GREEN)
 
 #define buzzer_pin 26 // D26
+
 #define db_danger 85 
 #define db_warning 75
 
-// Init ST7789 library
-Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
+
+Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // Init ST7789 library
  
 float db = 65.0;
 
 void setup(void) {
   Serial.begin(9600);  
-
-  tft.init(240, 280);    // Init ST7789 display size
-  tft.setRotation(3);
-  tft.fillScreen(PINK);
-
+  
   pinMode(buzzer_pin, OUTPUT);
-}
+  
+  tft.init(240, 280);    // display size
+  tft.setRotation(3);
+  tft.fillScreen(ST77XX_BLACK);
 
+  
+}
 
 void loop() {
   db = random(40, 100);  // simulate dB (40–100)

@@ -2,6 +2,7 @@
 #include <Adafruit_ST7789.h> // Hardware-specific library for ST7789
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
+#include <BluetoothSerial.h>
 
 // Pins
 // 3v3 -> VCC (RED)
@@ -11,27 +12,36 @@
 #define TFT_CS   15  // D15 -> CS (PURPLE)
 #define TFT_DC    2  // D2 -> DC (BLUE)
 #define TFT_RST   4  // D4 -> RES (GREEN)
+#define TFT_BLK  22  // D22 -> BLK (BLACK)
 
 #define buzzer_pin 26 // D26
 
 #define db_danger 85 
 #define db_warning 75
 
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run 'make menuconfig' to and enable it
+#endif 
+
+#if !defined(CONFIG_BT_SPP_ENABLED)
+#error Serial Port Profile for Bluetooth is not available or not enabled. It is only available for the ESP32 chip.
+#endif
+
+BluetoothSerial SerialBT;
 
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // Init ST7789 library
  
 float db = 65.0;
 
 void setup(void) {
-  Serial.begin(9600);  
+  Serial.begin(115200);
+  SerialBT.begin("JouninKone");
   
   pinMode(buzzer_pin, OUTPUT);
   
   tft.init(240, 280);    // display size
   tft.setRotation(3);
-  tft.fillScreen(ST77XX_BLACK);
-
-  
+  tft.fillScreen(ST77XX_BLACK);  
 }
 
 void loop() {
@@ -39,6 +49,13 @@ void loop() {
   
   showText(db);
   handleBuzzer(db);
+
+  SerialBT.print("Decibel level: ");
+  SerialBT.println(db);
+
+  if(SerialBT.available()) {
+    Serial.write(SerialBT.read());
+  }
   
   delay(1500);
 }

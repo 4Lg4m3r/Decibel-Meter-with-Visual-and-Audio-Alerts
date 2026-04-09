@@ -12,8 +12,20 @@
 #define TFT_CS   15  // D15 -> CS (PURPLE)
 #define TFT_DC    2  // D2 -> DC (BLUE)
 #define TFT_RST   4  // D4 -> RES (GREEN)
+#define TFT_BLK  22  // D22 -> BLK (BLACK)
 
 #define buzzer_pin 26 // D26
+
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run 'make menuconfig' to and enabled it
+#endif
+
+#if !defined(CONFIG_BT_SPP_ENABLED)
+#error Serial Port Profile for Bluetooth is not available or not enabled. It is only available for the ESP32 chip.
+#endif
+
+BluetoothSerial SerialBT;
+
 const int micPin = 25;          // D25
 
 // ADC
@@ -39,6 +51,7 @@ float a, b, c, d;
 
 float lastDisplayedDb = -1;
 float displayDb = 0;
+float lastSentDb = 0.0;
 
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // Init ST7789 library
 
@@ -47,6 +60,7 @@ uint16_t lastBgColor = ST77XX_BLACK;
 // SETUP
 void setup() {
   Serial.begin(115200);
+  SerialBT.begin("JouninKone");
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db); 
 
@@ -68,9 +82,24 @@ void loop() {
 
   handleBuzzer(db);            // sound if dangerous db level
   showDbTFT(displayDb);               // show on screen
+  
+  BTdata(db);
+
+  if(SerialBT.available()){
+    Serial.write(SerialBT.read());
+  }
+
   delay(50);                   // 20 Hz update
 }
 
+void BTdata(float currentdb){
+  if (abs(currentdb - lastSentDb) >= 5.0){
+    SerialBT.print("Decibel level: ");
+    SerialBT.println(currentdb);
+
+    lastSentDb = currentdb;
+  }
+}
 
 // DB MEASURING
 float measureDb() {

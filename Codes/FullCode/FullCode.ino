@@ -2,6 +2,7 @@
 #include <Adafruit_ST7789.h> // Hardware-specific library for ST7789
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
+#include <BluetoothSerial.h>
 
 // PINS (screen, buzzer)
 // 3v3 -> VCC (RED)
@@ -22,23 +23,26 @@ const int sampleTime = 100;     // ms
 
 // DB
 float smoothedDb = 0;
-float alpha = 0.05;              // smoother
+float alpha = 0.25;              // smoother
 
-const float db_danger 85; 
-const float db_warning 70;
+const float db_danger = 85;
+const float db_warning = 75;
 
 // calibration points
-float v1 = 0.0379; float d1 = 31.0;
+float v1 = 0.0479; float d1 = 31.0;
 float v2 = 0.1240; float d2 = 56.0;
 float v3 = 0.3137; float d3 = 67.0;
-float v4 = 0.5654; float d4 = 90.0;
+float v4 = 0.5754; float d4 = 90.0;
 
 // cubic coefficients
 float a, b, c, d;
 
+float lastDisplayedDb = -1;
+float displayDb = 0;
 
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // Init ST7789 library
 
+uint16_t lastBgColor = ST77XX_BLACK;
 
 // SETUP
 void setup() {
@@ -60,8 +64,10 @@ void setup() {
 // LOOP
 void loop() {
   float db = measureDb();      // get db
+  displayDb += (db - displayDb) * 0.3; // smooth animation (visual only)
+
   handleBuzzer(db);            // sound if dangerous db level
-  showDbTFT(db);               // show on screen
+  showDbTFT(displayDb);               // show on screen
   delay(50);                   // 20 Hz update
 }
 
@@ -83,14 +89,14 @@ float measureDb() {
   float rmsADC = peakToPeak / 2.828;                  // convert p2p to RMS
   float rmsVoltage = (rmsADC * adc_ref) / adc_res;    // convert RMS to voltage
 
-  float safeVoltage = max(rmsVoltage, 0.02f);
+  float safeVoltage = fmax(rmsVoltage, 0.02f);
 
   float x = log10(safeVoltage);
   float db = a * x * x * x + b * x * x + c * x + d;
 
   // clamp realistic range
   if (db < 30) db = 30;
-  if (db > 100) db = 100
+  if (db > 100) db = 100;
 
   smoothedDb = alpha * db + (1 - alpha) * smoothedDb;
 
@@ -132,13 +138,24 @@ uint16_t getBgColor(float db) {
 void showDbTFT(float db) {
   uint16_t bg = getBgColor(db);
 
-  tft.fillScreen(bg);
+  // redraw background if color changed
+  if (bg != lastBgColor) {
+    tft.fillScreen(bg);
+    lastBgColor = bg;
+    lastDisplayedDb = -100; // force text redraw
+  }
+
+  float shownDb = round(db * 10) / 10.0; 
+ 
+  if (abs(db - lastDisplayedDb) < 0.2) return; // update if value changed enough
+
+  lastDisplayedDb = shownDb;
 
   tft.setFont(&FreeSansBold24pt7b);
   tft.setTextColor(ST77XX_BLACK);
   tft.setTextSize(1);
 
-  String text = String(db, 1) + " dB";
+  String text = String(shownDb, 0) + " dB";
 
   int16_t x1, y1;
   uint16_t w, h;
@@ -146,6 +163,9 @@ void showDbTFT(float db) {
 
   int x = (tft.width() - w) / 2;
   int y = (tft.height() + h) / 2;
+
+  // clear text area (not full screen)
+  tft.fillRect(x - 10, y - h - 10, w + 20, h + 20, bg);
 
   tft.setCursor(x, y);
   tft.print(text);

@@ -25,7 +25,6 @@ static int16_t prevY = 0;
 static uint16_t prevW = 0;
 static uint16_t prevH = 0;
 
-
 extern const float DB_DANGER;
 extern const float DB_WARNING;
 
@@ -101,6 +100,7 @@ void showDbTFT(float db) {
   // draw new text
   tft.setCursor(x, y);
   tft.setTextColor(ST77XX_BLACK);
+  tft.setTextSize(2);
   tft.print(text);
 
   // store position for next erase

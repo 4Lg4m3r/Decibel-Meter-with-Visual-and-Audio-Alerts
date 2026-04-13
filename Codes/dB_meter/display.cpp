@@ -1,6 +1,6 @@
 #include "display.h" 
-#include <Adafruit_GFX.h>    // Core graphics library
-#include <Adafruit_ST7789.h> // Hardware-specific library for ST7789
+#include <Adafruit_GFX.h>    
+#include <Adafruit_ST7789.h> 
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
 #include "buzzer.h"
@@ -16,28 +16,28 @@
 
 // ================== CONFIGURATION ==================
 
+static int lastShownDb = -999;
+static uint16_t lastBgColor = ST77XX_BLACK;
+
+// previous text box 
+static int16_t prevX = 0;
+static int16_t prevY = 0;
+static uint16_t prevW = 0;
+static uint16_t prevH = 0;
+
+
 extern const float DB_DANGER;
 extern const float DB_WARNING;
 
-static float lastDisplayedDb = -100;
-static float displayDb = 0;
-
-static uint16_t lastBgColor = ST77XX_BLACK;
-
-static int16_t textX, textY;
-static uint16_t textW, textH;
-
-static bool textInitialized = false;
-
-// ================= DISPLAY =================
-
-Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
-
-uint16_t getBgColor(float db) {
+static uint16_t getBgColor(float db) {
   if (db >= DB_DANGER) return ST77XX_RED;
   if (db >= DB_WARNING) return ST77XX_YELLOW;
   return ST77XX_GREEN;
 }
+
+// ================= DISPLAY =================
+
+Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
 
 // ================ INIT =================
 
@@ -47,53 +47,65 @@ void initDisplay() {
 
   tft.init(240, 280);
   tft.setRotation(3);
+
+  // initial screen clear once only
   tft.fillScreen(ST77XX_BLACK);
 
   tft.setFont(&FreeSansBold24pt7b);
   tft.setTextColor(ST77XX_BLACK);
-  tft.setTextSize(1);
-
-  // prevent flicker
-  int16_t x1, y1;
-  uint16_t textW, textH;
-  tft.getTextBounds("100 dB", 0, 0, &x1, &y1, &textW, &textH);
-
-  textX = (tft.width() - textW) / 2;
-  textY = (tft.height() + textH) / 2;
-
-  textInitialized = true;
 }
 
 
 // ================= MAIN FUNCTION =================
 
 void showDbTFT(float db) {
-  static float last = -100;
+  
+  int shown = (int)round(db);
 
-  float shown = round(db);
-
-  if (abs(shown - last) < 1) return;
-  last = shown;
+  // ignore tiny changes -> prevents flicker
+  if (shown == lastShownDb) return;
+  lastShownDb = shown;
 
   uint16_t bg = getBgColor(shown);
 
-  tft.fillScreen(bg);
+  // only redraw full screen if color state changes
+  if (bg != lastBgColor) {
+    tft.fillScreen(bg);
+    lastBgColor = bg;
 
-  String text = String((int)shown) + " dB";
+    // force full redraw of text on color change
+    prevW = 0;
+  }
 
+  String text = String(shown) + " dB";
+
+  // compute text bounds
   int16_t x1, y1;
   uint16_t w, h;
 
+  tft.setFont(&FreeSansBold24pt7b);
   tft.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
 
   int x = (tft.width() - w) / 2;
   int y = (tft.height() + h) / 2;
 
-  tft.setFont(&FreeSansBold24pt7b);
-  tft.setTextColor(ST77XX_BLACK);
-  // clear text area (not full screen)
-  tft.fillRect(x - 10, y - h - 10, w + 20, h + 20, bg);
+  // erase previous text only (not full screen)
+  if (prevW > 0) {
+    tft.fillRect(prevX - 5,
+                 prevY - prevH - 5,
+                 prevW + 10,
+                 prevH + 10,
+                 bg);
+  }
 
+  // draw new text
   tft.setCursor(x, y);
+  tft.setTextColor(ST77XX_BLACK);
   tft.print(text);
+
+  // store position for next erase
+  prevX = x;
+  prevY = y;
+  prevW = w;
+  prevH = h;
 }

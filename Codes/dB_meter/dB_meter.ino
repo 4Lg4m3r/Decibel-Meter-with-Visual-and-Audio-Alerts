@@ -28,5 +28,5 @@ void loop() {
   // debug
   Serial.printf("RAW: %.2f | SMOOTH: %.2f\n", dB_getRaw(), db);
 
-  delay(50);
+  delay(100);
 }

@@ -57,37 +57,6 @@ void initDisplay() {
 
 // ================= MAIN FUNCTION =================
 
-/*void showVoltageTFT(float voltage) {
-
-  String text = String(voltage, 3) + " V";
-
-  int16_t x1, y1;
-  uint16_t w, h;
-
-  tft.setFont(&FreeSansBold24pt7b);
-  tft.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
-
-  int x = (tft.width() - w) / 2;
-  int y = (tft.height() + h) / 2;
-
-  // clear previous
-  tft.fillRect(prevX - 5,
-               prevY - prevH - 5,
-               prevW + 10,
-               prevH + 10,
-               ST77XX_BLACK);
-
-  tft.setCursor(x, y);
-  tft.setTextColor(ST77XX_WHITE);
-  tft.setTextSize(2);
-  tft.print(text);
-
-  prevX = x;
-  prevY = y;
-  prevW = w;
-  prevH = h;
-}*/
-
 void showDbTFT(float db) {
   
   int shown = (int)round(db);

@@ -44,10 +44,6 @@ void dB_init(int micPin) {
 
 // =================== MAIN FUNCTION ======================
 
-/*float dB_getVoltage() {
-  return measureRMS();
-}
-*/
 float dB_get() {
   //float rmsVoltage = measureRMS();
   unsigned long startTime = millis(); // measure peak-to-peak signal
@@ -92,7 +88,6 @@ float dB_get() {
 
   return smoothedDb;
 }
-
 
 float dB_getRaw() {
   return lastRawDb;

@@ -17,10 +17,10 @@ static float lastRawDb = 0;
 
 
 // calibration points 
-static float v1 = 0.0479, d1 = 31.0;
-static float v2 = 0.1160, d2 = 40.0;
-static float v3 = 0.473, d3 = 60.0;
-static float v4 = 0.789, d4 = 80.0;
+static float v1 = 0.15, d1 = 30.0;
+static float v2 = 0.50, d2 = 45.0;
+static float v3 = 0.60, d3 = 60.0;
+static float v4 = 0.80, d4 = 80.0;
 
 // polynomial coefficients
 static float a, b, c, d; // dB = a*x³ + b*x² + c*x + d
@@ -44,7 +44,12 @@ void dB_init(int micPin) {
 
 // =================== MAIN FUNCTION ======================
 
+/*float dB_getVoltage() {
+  return measureRMS();
+}
+*/
 float dB_get() {
+  //float rmsVoltage = measureRMS();
   unsigned long startTime = millis(); // measure peak-to-peak signal
 
   int signalMax = 0;
@@ -58,12 +63,14 @@ float dB_get() {
 
   int peakToPeak = signalMax - signalMin;
 
+  
   // convert to RMS 
   float rmsADC = peakToPeak / 2.828; // approx RMS
   float rmsVoltage = (rmsADC * ADC_REF) / ADC_RES;
 
+
   // prevent log(0)
-  float safeVoltage = fmax(rmsVoltage, 0.02f);
+  float safeVoltage = fmax(rmsVoltage, 0.001f);
 
   // convert to dB using calibration 
   float x  = log10(safeVoltage);
@@ -90,7 +97,6 @@ float dB_get() {
 float dB_getRaw() {
   return lastRawDb;
 }
-
 
 // =================== CALIBRATION ====================
 

@@ -15,7 +15,6 @@ void setup() {
 }
 
 void loop() {
-
   // get dB value
   float db = dB_get();
   float raw = dB_getRaw();

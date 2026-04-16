@@ -5,7 +5,8 @@ const float DB_WARNING = 75.0;
 
 void setupBuzzer() {
   pinMode(BUZZER_PIN, OUTPUT);
-  digitalWrite(BUZZER_PIN, LOW);
+  digitalWrite(BUZZER_PIN, HIGH);
+  //digitalWrite(BUZZER_PIN, LOW);
 }
 
 void handleBuzzer(float db) {

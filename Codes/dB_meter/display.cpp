@@ -45,7 +45,8 @@ void initDisplay() {
   digitalWrite(TFT_BLK, HIGH);
 
   tft.init(240, 280);
-  tft.setRotation(3);
+  tft.setRotation(3); // set display rotation variable to 3
+                      // display variable set from adafruit library (possible directions = 0-3)
 
   // initial screen clear once only
   tft.fillScreen(ST77XX_BLACK);

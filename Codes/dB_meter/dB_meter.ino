@@ -34,22 +34,17 @@ void loop() {
     bufferFull = true;
   }
 
-  if(currentIndex % 50 == 0) {
-    float sum = 0;
-    for(int i = 0; i < WINDOW_SIZE; i++){
-      sum += dbHistory[i];
-    }
-    float tenSecAvg = sum / WINDOW_SIZE
-
-    TFT.fillRect(0, 0, 100, 20, black);
-    TFT.setCursor(0, 0);
-    TFT.print(tenSecAvg);
+  int count = IsBufferFull ? WINDOW_SIZE : currentIndex;
+  float sum = 0;
+  for (int i = 0; i < count; i++){
+    sum += dbHistory[i];
   }
+  float averageDb = sum / count;
 
   // outputs
-  showDbTFT(db);     // screen
-  handleBuzzer(db);  // buzzer
-  sendBtData(db);    // bluetooth
+  showDbTFT(averageDb);     // screen
+  handleBuzzer(averageDb);  // buzzer
+  sendBtData(averagedB);    // bluetooth
 
   // debug
   Serial.printf("RAW: %.2f | SMOOTH: %.2f\n", dB_getRaw(), db);

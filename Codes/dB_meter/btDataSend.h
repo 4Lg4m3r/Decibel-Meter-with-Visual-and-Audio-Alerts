@@ -7,6 +7,6 @@
 extern BluetoothSerial SerialBT;
 extern float lastSentDb;
 
-void sendBtData(float currentdb);
+void sendBtData(float rmsVoltage, float raw, float db);
 
 #endif

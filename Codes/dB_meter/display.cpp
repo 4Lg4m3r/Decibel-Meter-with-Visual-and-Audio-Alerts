@@ -4,6 +4,8 @@
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <SPI.h>
 #include "buzzer.h"
+#include "img.h"
+#include "startingImg.h"
 
 // ==================== PINS ====================
 
@@ -28,6 +30,9 @@ static uint16_t prevH = 0;
 extern const float DB_DANGER;
 extern const float DB_WARNING;
 
+static float peakDb = 0;
+static unsigned long peakTime = 0;
+
 static uint16_t getBgColor(float db) {
   if (db >= DB_DANGER) return ST77XX_RED;
   if (db >= DB_WARNING) return ST77XX_YELLOW;
@@ -45,25 +50,53 @@ void initDisplay() {
   digitalWrite(TFT_BLK, HIGH);
 
   tft.init(240, 280);
-  tft.setRotation(3); // set display rotation variable to 3
+  tft.setRotation(1); // set display rotation variable to 3
                       // display variable set from adafruit library (possible directions = 0-3)
 
-  // initial screen clear once only
+  // SCREEN RESET SEQUENCE
+  tft.fillScreen(ST77XX_BLACK);
+  delay(200);
+
+  tft.fillScreen(ST77XX_RED);
+  delay(100);
+  tft.fillScreen(ST77XX_GREEN);
+  delay(100);
+  tft.fillScreen(ST77XX_BLUE);
+  delay(100);
+
   tft.fillScreen(ST77XX_BLACK);
 
-  tft.setFont(&FreeSansBold24pt7b);
-  tft.setTextColor(ST77XX_BLACK);
-}
+  // draw starting img
+  tft.drawRGBBitmap(
+    0, 0,
+    startingimgstarting,
+    280, 240
+  );
+  delay(300);
 
+  /*
+  // draw amongus img
+  tft.drawRGBBitmap(
+    0, 0,
+    epd_bitmap_amogus,
+    280, 240
+  );
+
+  delay(100);
+  */
+  
+  tft.setFont(&FreeSansBold24pt7b);
+  tft.setTextColor(ST77XX_BLACK); 
+}
 
 // ================= MAIN FUNCTION =================
 
 void showDbTFT(float db) {
-  
   int shown = (int)round(db);
 
-  // ignore tiny changes -> prevents flicker
-  if (shown == lastShownDb) return;
+  // ignore tiny changes
+  if (abs(shown - lastShownDb) < 1) return;
+
   lastShownDb = shown;
 
   uint16_t bg = getBgColor(shown);
@@ -101,7 +134,7 @@ void showDbTFT(float db) {
   // draw new text
   tft.setCursor(x, y);
   tft.setTextColor(ST77XX_BLACK);
-  tft.setTextSize(2);
+  //tft.setTextSize(2);
   tft.print(text);
 
   // store position for next erase

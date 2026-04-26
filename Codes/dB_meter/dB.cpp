@@ -7,20 +7,21 @@ static int _micPin   = 25;      // mic pin
 
 static const float ADC_REF = 3.3; // esp reference voltage
 static const int ADC_RES = 4095;
-static const int SAMPLE_TIME = 100; // ms
+static const int SAMPLE_TIME = 200; // ms
 
 // smoothing
 static float alpha = 0.25;
 static float smoothedDb = 0;
+static float smoothedEnergy = 0;
 
 static float lastRawDb = 0;
-
+static float rmsVoltage = 0;
 
 // calibration points 
-static float v1 = 0.15, d1 = 30.0;
-static float v2 = 0.50, d2 = 45.0;
-static float v3 = 0.60, d3 = 60.0;
-static float v4 = 0.80, d4 = 80.0;
+static float v1 = 0.10, d1 = 30.0;
+static float v2 = 0.55, d2 = 40.0;
+static float v3 = 0.60, d3 = 50.0;
+static float v4 = 1.20, d4 = 85.0;
 
 // polynomial coefficients
 static float a, b, c, d; // dB = a*x³ + b*x² + c*x + d
@@ -41,29 +42,32 @@ void dB_init(int micPin) {
   calibration(); 
 }
 
-
 // =================== MAIN FUNCTION ======================
 
 float dB_get() {
-  //float rmsVoltage = measureRMS();
   unsigned long startTime = millis(); // measure peak-to-peak signal
 
-  int signalMax = 0;
-  int signalMin = 4095;
+  float sumSquares = 0;
+  int count = 0;
 
   while (millis() - startTime < SAMPLE_TIME) {
-    int sample = analogRead(_micPin);
-    if (sample > signalMax) signalMax = sample;
-    if (sample < signalMin) signalMin = sample;
+    static float dcOffset = 2048;  // initial guess
+
+    float raw = analogRead(_micPin);
+
+    // track DC offset slowly
+    dcOffset = 0.999 * dcOffset + 0.001 * raw;
+
+    // remove DC
+    float sample = raw - dcOffset;
+
+    sumSquares += sample * sample;
+    count++;
   }
 
-  int peakToPeak = signalMax - signalMin;
-
-  
-  // convert to RMS 
-  float rmsADC = peakToPeak / 2.828; // approx RMS
-  float rmsVoltage = (rmsADC * ADC_REF) / ADC_RES;
-
+  float meanSquares = sumSquares / count;
+  float rmsADC = sqrt(meanSquares);
+  rmsVoltage = (rmsADC * ADC_REF) / ADC_RES;
 
   // prevent log(0)
   float safeVoltage = fmax(rmsVoltage, 0.001f);
@@ -79,14 +83,36 @@ float dB_get() {
   if (db < 30)  db = 30;
   if (db > 100) db = 100;
 
-  // smooth output
-  smoothedDb = alpha * db + (1 - alpha) * smoothedDb;
+  // convert dB -> linear energy
+  float energy = pow(10, db / 10.0);
+
+  static bool initialized = false;
+
+  if (!initialized) {
+    smoothedEnergy = energy;
+    initialized = true;
+  }
+
+  if (energy > smoothedEnergy) {
+    // rising sound → smooth
+    smoothedEnergy = alpha * energy + (1 - alpha) * smoothedEnergy;
+  } else {
+    // falling sound → drop faster
+    smoothedEnergy = 0.3 * energy + 0.7 * smoothedEnergy;
+  }
+
+  // convert back to dB
+  smoothedDb = 10 * log10(smoothedEnergy);
 
   // debug print
-  Serial.printf("P2P:%d Vrms:%.3f dB:%.2f Smooth:%.2f\n",
-                peakToPeak, rmsVoltage, db, smoothedDb);
+  Serial.printf("Vrms:%.3f dB:%.2f Smooth:%.2f\n",
+                rmsVoltage, db, smoothedDb);
 
   return smoothedDb;
+}
+
+float getRMS() {
+  return rmsVoltage;
 }
 
 float dB_getRaw() {

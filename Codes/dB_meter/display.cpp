@@ -5,6 +5,7 @@
 #include <SPI.h>
 #include "buzzer.h"
 #include "img.h"
+#include "startingImg.h"
 
 // ==================== PINS ====================
 
@@ -49,7 +50,7 @@ void initDisplay() {
   digitalWrite(TFT_BLK, HIGH);
 
   tft.init(240, 280);
-  tft.setRotation(3); // set display rotation variable to 3
+  tft.setRotation(1); // set display rotation variable to 3
                       // display variable set from adafruit library (possible directions = 0-3)
 
   // SCREEN RESET SEQUENCE
@@ -65,7 +66,16 @@ void initDisplay() {
 
   tft.fillScreen(ST77XX_BLACK);
 
-  // draw logo
+  // draw starting img
+  tft.drawRGBBitmap(
+    0, 0,
+    startingimgstarting,
+    280, 240
+  );
+  delay(300);
+
+  /*
+  // draw amongus img
   tft.drawRGBBitmap(
     0, 0,
     epd_bitmap_amogus,
@@ -73,7 +83,8 @@ void initDisplay() {
   );
 
   delay(100);
-
+  */
+  
   tft.setFont(&FreeSansBold24pt7b);
   tft.setTextColor(ST77XX_BLACK); 
 }

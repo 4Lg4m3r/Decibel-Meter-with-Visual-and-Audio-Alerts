@@ -50,7 +50,7 @@ void initDisplay() {
   digitalWrite(TFT_BLK, HIGH);
 
   tft.init(240, 280);
-  tft.setRotation(1); // set display rotation variable to 3
+  tft.setRotation(1); // set display rotation variable to 1
                       // display variable set from adafruit library (possible directions = 0-3)
 
   // SCREEN RESET SEQUENCE
@@ -92,27 +92,27 @@ void initDisplay() {
 // ================= MAIN FUNCTION =================
 
 void showDbTFT(float db) {
+
   int shown = (int)round(db);
 
   // ignore tiny changes
-  if (abs(shown - lastShownDb) < 1) return;
-
+  if (abs(shown - lastShownDb) < 2) return;
   lastShownDb = shown;
 
   uint16_t bg = getBgColor(shown);
 
-  // only redraw full screen if color state changes
+  // full redraw only if background changes
   if (bg != lastBgColor) {
     tft.fillScreen(bg);
     lastBgColor = bg;
-
-    // force full redraw of text on color change
-    prevW = 0;
+  } else {
+    // clear only text area 
+    tft.fillRect(0, 80, 240, 120, bg);
   }
 
   String text = String(shown) + " dB";
 
-  // compute text bounds
+  // compute centered position
   int16_t x1, y1;
   uint16_t w, h;
 
@@ -122,24 +122,8 @@ void showDbTFT(float db) {
   int x = (tft.width() - w) / 2;
   int y = (tft.height() + h) / 2;
 
-  // erase previous text only (not full screen)
-  if (prevW > 0) {
-    tft.fillRect(prevX - 5,
-                 prevY - prevH - 5,
-                 prevW + 10,
-                 prevH + 10,
-                 bg);
-  }
-
-  // draw new text
+  // draw text
   tft.setCursor(x, y);
   tft.setTextColor(ST77XX_BLACK);
-  //tft.setTextSize(2);
   tft.print(text);
-
-  // store position for next erase
-  prevX = x;
-  prevY = y;
-  prevW = w;
-  prevH = h;
 }

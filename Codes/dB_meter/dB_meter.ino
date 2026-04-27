@@ -6,7 +6,8 @@
 void setup() {
   Serial.begin(115200);
   
-  SerialBT.begin("JouninKone");
+  SerialBT.begin("JouninKone", true);
+  SerialBT.setTimeout(10);
 
   dB_init(25);
 

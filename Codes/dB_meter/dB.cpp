@@ -7,10 +7,10 @@ static int _micPin   = 25;      // mic pin
 
 static const float ADC_REF = 3.3; // esp reference voltage
 static const int ADC_RES = 4095;
-static const int SAMPLE_TIME = 200; // ms
+static const int SAMPLE_TIME = 100; // ms
 
 // smoothing
-static float alpha = 0.25;
+static float alpha = 0.30;
 static float smoothedDb = 0;
 static float smoothedEnergy = 0;
 
@@ -18,10 +18,10 @@ static float lastRawDb = 0;
 static float rmsVoltage = 0;
 
 // calibration points 
-static float v1 = 0.10, d1 = 30.0;
-static float v2 = 0.55, d2 = 40.0;
-static float v3 = 0.60, d3 = 50.0;
-static float v4 = 1.20, d4 = 85.0;
+static float v1 = 0.10, d1 = 35.0;
+static float v2 = 0.23, d2 = 40.0;
+static float v3 = 0.85, d3 = 69.0;
+static float v4 = 1.27, d4 = 87.0;
 
 // polynomial coefficients
 static float a, b, c, d; // dB = a*x³ + b*x² + c*x + d
@@ -94,11 +94,11 @@ float dB_get() {
   }
 
   if (energy > smoothedEnergy) {
-    // rising sound → smooth
-    smoothedEnergy = alpha * energy + (1 - alpha) * smoothedEnergy;
+    // fast rise
+    smoothedEnergy = 0.5 * energy + 0.5 * smoothedEnergy;
   } else {
-    // falling sound → drop faster
-    smoothedEnergy = 0.3 * energy + 0.7 * smoothedEnergy;
+    // fast decay
+    smoothedEnergy = 0.6 * energy + 0.4 * smoothedEnergy;
   }
 
   // convert back to dB

@@ -25,86 +25,6 @@ void setupBuzzer() {
   
   music();
 
-  /*// AMONG US
-  tone(BUZZER_PIN, 1046); 
-  delay(250);
-  tone(BUZZER_PIN, 1244);   
-  delay(250); 
-  tone(BUZZER_PIN, 1400); 
-  delay(250); 
-  tone(BUZZER_PIN,   1510); 
-  delay(250);
-  tone(BUZZER_PIN, 1400); 
-  delay(250);
-  tone(BUZZER_PIN,   1244); 
-  delay(250); 
-  tone(BUZZER_PIN, 1046); 
-  delay(250); 
-  noTone(BUZZER_PIN);   
-  delay(500); 
-  tone(BUZZER_PIN, 932); 
-  delay(125);
-  tone(BUZZER_PIN, 1174);   
-  delay(125); 
-  tone(BUZZER_PIN, 1046); 
-  delay(250);
-  // end of first
-   noTone(BUZZER_PIN); 
-  delay(500); 
-  tone(BUZZER_PIN, 780); 
-  delay(250); 
-   tone(BUZZER_PIN, 525); 
-  delay(250); 
-  noTone(BUZZER_PIN); 
-  delay(250);
-   //secont part
-  tone(BUZZER_PIN, 1046); 
-  delay(250);
-  tone(BUZZER_PIN, 1244);   
-  delay(250); 
-  tone(BUZZER_PIN, 1400); 
-  delay(250); 
-  tone(BUZZER_PIN,   1510); 
-  delay(250);
-  tone(BUZZER_PIN, 1400); 
-  delay(250);
-  tone(BUZZER_PIN,   1244); 
-  delay(250);
-  tone(BUZZER_PIN, 1400); 
-  delay(250);
-  noTone(BUZZER_PIN);   
-  delay(750);
-  //fast part
-  tone(BUZZER_PIN, 1510); 
-  delay(125);
-   tone(BUZZER_PIN, 1400); 
-  delay(125);
-  tone(BUZZER_PIN, 1244); 
-  delay(125);
-   tone(BUZZER_PIN, 1510); 
-  delay(125);
-  tone(BUZZER_PIN, 1400); 
-  delay(125);
-   tone(BUZZER_PIN, 1244); 
-  delay(125);
-  tone(BUZZER_PIN, 1510); 
-  delay(125);
-   tone(BUZZER_PIN, 1400); 
-  delay(125);
-  tone(BUZZER_PIN, 1244); 
-  delay(125);
-   tone(BUZZER_PIN, 1510); 
-  delay(125);
-  tone(BUZZER_PIN, 1400); 
-  delay(125);
-   tone(BUZZER_PIN, 1244); 
-  delay(125);
-   tone(BUZZER_PIN, 1510); 
-  delay(125);
-   noTone(BUZZER_PIN); 
-  delay(500);
-  */
-
   /*
   tone(BUZZER_PIN, 1000, 150);
   delay(200);
@@ -123,17 +43,17 @@ void music() {
   int size = sizeof(durations) / sizeof(int);
 
   for (int note = 0; note < size; note++) {
-    //to calculate the note duration, take one second divided by the note type.
+    // calculate the note duration, one second divided by the note type
     //e.g. quarter note = 1000 / 4, eighth note = 1000/8, etc.
     int duration = 1000 / durations[note];
     tone(BUZZER_PIN, melody[note], duration);
 
-    //to distinguish the notes, set a minimum time between them.
-    //the note's duration + 30% seems to work well:
+    // distinguish the notes, set a minimum time between them
+    // the note's duration + 30% is good
     int pauseBetweenNotes = duration * 1.30;
     delay(pauseBetweenNotes);
     
-    //stop the tone playing:
+    //stop the tone playing
     noTone(BUZZER_PIN);
   }
 }
@@ -156,15 +76,6 @@ void handleBuzzer(float db) {
         noTone(BUZZER_PIN);       // silence gap
       }
     }
-
-  } else if (db >= DB_WARNING) {
-
-    // slow warning beep
-    if (now - lastBeep > 400) {
-      lastBeep = now;
-      tone(BUZZER_PIN, 1500, 100);
-    }
-
   } else {
     noTone(BUZZER_PIN);
     toneState = false;

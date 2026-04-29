@@ -1,8 +1,22 @@
 # Decibel Meter with Visual and Audio Alerts
-**Electronics Application Project 2026-R4**
+***Electronics Application Project | Spring 2026***
+
 Electronics group project made by Kalle Niemistö, Aden Tervonen and Ilona Äijälä in the spring of 2026 at OAMK Oulu University of Applied Sciences.
 
+This project is a real-time decibel (dB) meter that measures environmental sound levels and provides feedback through a display and a buzzer.
 
+The system is designed to monitor noise levels and alert the user when sound exceeds safe thresholds.
+
+## Features
+- Real-time sound level measurement
+- Visual feedback via display
+- Audible alert using buzzer
+- Color-coded noise level indication: <br>
+  - 🟢30–75 dB (Safe)
+  - 🟡 75–84 dB (Warning)
+  - 🔴 85+ dB (High noise) <br>
+- Smoothed readings to reduce sudden spikes
+- Calibrated measurements for improved accuracy
 <!--
 Key Features
 List the main functionalities or innovations of your project in a bulleted format. Highlight unique aspects such as low power consumption, wireless connectivity, or integration with specific sensors. 
